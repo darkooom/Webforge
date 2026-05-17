@@ -1,0 +1,22 @@
+{
+  "scout": {
+    "name": "Scout",
+    "color": "cyan",
+    "description": "Design- & Accessibility-Auditor"
+  },
+  "forge": {
+    "name": "Forge",
+    "color": "orange",
+    "description": "Code-Generator"
+  },
+  "lumen": {
+    "name": "Lumen",
+    "color": "magenta",
+    "description": "SEO- & Meta-Spezialist"
+  },
+  "quill": {
+    "name": "Quill",
+    "color": "yellow",
+    "description": "Texter"
+  }
+}

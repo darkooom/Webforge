@@ -1,0 +1,25 @@
+{
+  "@context": "http://schema.org",
+  "@type": "BeautySalon",
+  "name": "Example Domain BeautySalon",
+  "image": ["https://example.com/image1.jpg", "https://example.com/image2.jpg"],
+  "telephone": "+1234567890",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Straße 12",
+    "addressLocality": "Ort",
+    "postalCode": "12345",
+    "addressRegion": "Staat"
+  },
+  "openingHours": ["Mo - Fr: 08:00 - 18:00", "Sa: 09:00 - 13:00"],
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 51.123456,
+    "longitude": 12.345678
+  }
+}
+```
+
+### 3. robots.txt
+
+```text

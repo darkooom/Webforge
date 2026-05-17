@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Webforge — Vier AI-Agenten. Ein Command.</title>
+  <meta name="description" content="Webforge ist ein Open-Source CLI-Tool für Webdesigner. Audit, Code, SEO, Copy — alles aus dem Terminal.">
+  <meta property="og:title" content="Webforge — Vier AI-Agenten. Ein Command.">
+  <meta property="og:description" content="Webforge ist ein Open-Source CLI-Tool für Webdesigner. Audit, Code, SEO, Copy — alles aus dem Terminal.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://webforge.dev/og-image.png">
+  <meta property="og:url" content="https://webforge.dev">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Webforge — Vier AI-Agenten. Ein Command.">
+  <meta name="twitter:description" content="Webforge ist ein Open-Source CLI-Tool für Webdesigner. Audit, Code, SEO, Copy — alles aus dem Terminal.">
+  <meta name="twitter:image" content="https://webforge.dev/og-image.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080808;
+      --surface: #111111;
+      --border: #1E1E1E;
+      --text: #FFFFFF;
+      --text-muted: #666666;
+      --accent-green: #00FFB2;
+      --accent-orange: #FF6B35;
+      --accent-purple: #C8B4FF;
+      --accent-yellow: #FFD166;
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8, 8, 8, 0.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s ease;
+    }
+
+    nav.scrolled {
+      border-bottom-color: var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--accent-green);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .nav-link {
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+    }
+
+    .npm-copy-btn {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .npm-copy-btn:hover {
+      border-color: var(--accent-green);
+      color: var(--text);
+    }
+
+    .npm-copy-btn:focus-visible {
+      outline: 2px solid var(--accent-green);
+      outline-offset: 2px;
+    }
+
+    .npm-copy-btn .copied {
+      display: none;
+      color: var(--accent-green);
+    }
+
+    .npm-copy-btn.copied .copy-icon {
+      display: none;
+    }
+
+    .npm-copy-btn.copied .copied {
+      display: inline;
+    }
+
+    /* Hero */
+    #hero {
+      padding: 5rem 1.5rem 4rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeInUp 0.6s ease 0.1s forwards;
+    }
+
+    .hero-headline {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2.5rem, 8vw, 6rem);
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeInUp 0.6s ease 0.2s forwards;
+    }
+
+    .hero-sub {
+      font-family: var(--font-body);
+      font-weight: 300;
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+      opacity: 0;
+      animation: fadeInUp 0.6s ease 0.3s forwards;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 4rem;
+      opacity: 0;
+      animation: fadeInUp 0.6s ease 0.4s forwards;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: 0.95rem;
+      padding: 0.85rem 1.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent-green);
+      color: var(--bg);
+      box-shadow: 0 0 0 0 rgba(0, 255, 178, 0.4);
+      animation: pulseGlow 2s ease-out 1s forwards;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 255, 178, 0.25);
+    }
+
+    .btn-primary:focus-visible {
+      outline: 2px solid var(--accent-green);
+      outline-offset: 2px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .btn-ghost:focus-visible {
+      outline: 2px solid var(--text-muted);
+      outline-offset: 2px;
+    }
+
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 0 0 rgba(0, 255, 178, 0.4); }
+      70% { box-shadow: 0 0 0 12px rgba(0, 255, 178, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 255, 178, 0); }
+    }
+
+    /* Terminal */
+    .terminal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 720px;
+      margin: 0 auto;
+      overflow: hidden;
+      text-align: left;
+      opacity: 0;
+      animation: fadeInUp 0.6s ease 0.5s forwards;
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .terminal-btn {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .terminal-btn.red { background: #FF5F57; }
+    .terminal-btn.yellow { background: #FFBD2E; }
+    .terminal-btn.green { background: #28C840; }
+
+    .terminal-body {
+      padding: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.7;
+      min-height: 280px;
+    }
+
+    .terminal-line {
+      display: block;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .terminal-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 1.1em;
+      background: var(--accent-green);
+      vertical-align: text-bottom;
+      margin-left: 1px;
+      animation: blink 1s step-end infinite;
+    }
+
+    .terminal-cursor.hidden {
+      display: none;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .terminal-output-line {
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .terminal-output-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tag-warn { color: var(--accent-yellow); }
+    .tag-error { color: var(--accent-orange); }
+    .tag-done { color: var(--accent-green); }
+    .tag-ready { color: var(--accent-purple); }
+
+    /* Sections */
+    section {
+      padding: 6rem 1.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-headline {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .section-sub {
+      font-family: var(--font-body);
+      font-weight: 300;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      text-align: center;
+      max-width: 500px;
+      margin: 0 auto 3rem;
+    }
+
+    /* Agents */
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+
+    .agent-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .agent-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .agent-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .agent-card.scout:hover { box-shadow: 0 12px 40px rgba(0, 255, 178, 0.08); border-color: rgba(0, 255, 178, 0.3); }
+    .agent-card.forge:hover { box-shadow: 0 12px 40px rgba(255, 107, 53, 0.08); border-color: rgba(255, 107, 53, 0.3); }
+    .agent-card.lumen:hover { box-shadow: 0 12px 40px rgba(200, 180, 255, 0.08); border-color: rgba(200, 180, 255, 0.3); }
+    .agent-card.quill:hover { box-shadow: 0 12px 40px rgba(255, 209, 102, 0.08); border-color: rgba(255, 209, 102, 0.3); }
+
+    .agent-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .agent-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .agent-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+
+    .agent-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      margin-left: auto;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .agent-tag.scout { background: rgba(0, 255, 178, 0.1); color: var(--accent-green); }
+    .agent-tag.forge { background: rgba(255, 107, 53, 0.1); color: var(--accent-orange); }
+    .agent-tag.lumen { background: rgba(200, 180, 255, 0.1); color: var(--accent-purple); }
+    .agent-tag.quill { background: rgba(255, 209, 102, 0.1); color: var(--accent-yellow); }
+
+    .agent-desc {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .agent-cmd {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 0.6rem 0.85rem;
+      border-radius: 6px;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Providers */
+    .providers-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .provider-pill {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      opacity: 0;
+      transform: translateX(-10px);
+      transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .provider-pill.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .provider-pill:hover {
+      border-color: var(--text-muted);
+      color: var(--text);
+    }
+
+    .config-snippet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      max-width: 480px;
+      margin: 0 auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.8;
+      color: var(--text-muted);
+    }
+
+    .config-snippet .key { color: var(--accent-purple); }
+    .config-snippet .string { color: var(--accent-green); }
+    .config-snippet .punct { color: var(--text-muted); }
+
+    /* Install */
+    #install {
+      background: #040404;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      max-width: 100%;
+      padding: 6rem 1.5rem;
+    }
+
+    .install-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .install-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .install-step {
+      text-align: center;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .install-step.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .step-num {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 2.5rem;
+      color: var(--accent-green);
+      display: block;
+      margin-bottom: 1rem;
+      line-height: 1;
+    }
+
+    .step-code {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .step-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Open Source */
+    #open-source {
+      text-align: center;
+      padding: 4rem 1.5rem;
+    }
+
+    .os-text {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .os-badge {
+      display: inline-block;
+      margin-bottom: 1.5rem;
+    }
+
+    .os-badge img {
+      border-radius: 6px;
+    }
+
+    .os-link {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 0.2s ease;
+    }
+
+    .os-link:hover {
+      color: var(--accent-green);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 1.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .footer-logo {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-green);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .footer-link {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      transition: color 0.2s ease;
+    }
+
+    .footer-link:hover {
+      color: var(--text);
+    }
+
+    .footer-copy {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      width: 100%;
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .agents-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .install-steps {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        gap: 0.75rem;
+      }
+
+      .npm-copy-btn span {
+        display: none;
+      }
+
+      .hero-ctas {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .terminal-body {
+        font-size: 0.75rem;
+        padding: 1rem;
+      }
+
+      footer {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-links {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+
+    /* Focus visible */
+    :focus-visible {
+      outline: 2px solid var(--accent-green);
+      outline-offset: 2px;
+    }
+
+    a:focus-visible {
+      outline-color: var(--accent-green);
+    }
+  </style>
+</head>
+<body>
+  <nav id="navbar" aria-label="Hauptnavigation">
+    <div class="nav-inner">
+      <a href="#" class="logo" aria-label="Webforge Startseite">⬡ webforge</a>
+      <div class="nav-links">
+        <a href="#agents" class="nav-link">Agents</a>
+        <a href="#providers" class="nav-link">Providers</a>
+        <a href="#install" class="nav-link">Install</a>
+        <a href="https://github.com/dein-username/webforge" class="nav-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button class="npm-copy-btn" id="navNpmCopy" aria-label="npm install Befehl kopieren">
+          <svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <span>npm install -g webforge</span>
+          <span class="copied">Copied!</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <section id="hero" aria-label="Hero">
+    <div class="hero-badge">Open Source CLI · MIT License · v0.1.0</div>
+    <h1 class="hero-headline">Vier AI-Agenten.<br>Ein Command.</h1>
+    <p class="hero-sub">Web designers build faster. Audit, generate, optimize — all from the terminal, with the AI provider of your choice.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary" id="heroNpmCopy" aria-label="npm install Befehl kopieren">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        npm install -g webforge
+      </button>
+      <a href="https://github.com/dein-username/webforge" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+    </div>
+
+    <div class="terminal" id="terminal" role="region" aria-label="Terminal Demo">
+      <div class="terminal-header">
+        <span class="terminal-btn red" aria-hidden="true"></span>
+        <span class="terminal-btn yellow" aria-hidden="true"></span>
+        <span class="terminal-btn green" aria-hidden="true"></span>
+      </div>
+      <div class="terminal-body" id="terminalBody">
+        <span class="terminal-line" id="terminalCommand"></span><span class="terminal-cursor" id="terminalCursor"></span>
+        <div id="terminalOutput"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="agents" aria-labelledby="agents-heading">
+    <h2 class="section-headline" id="agents-heading">Meet the Agents</h2>
+    <p class="section-sub">Vier spezialisierte Agenten. Ein unified CLI.</p>
+    <div class="agents-grid">
+      <article class="agent-card scout" data-delay="0">
+        <div class="agent-header">
+          <span class="agent-icon" aria-hidden="true">⬡</span>
+          <span class="agent-name">Scout</span>
+          <span class="agent-tag scout">Design & A11y Auditor</span>
+        </div>
+        <p class="agent-desc">Analysiert deine Website auf Kontrast, Semantik, Performance und Barrierefreiheit — mit konkretem Action-Plan.</p>
+        <code class="agent-cmd">$ webforge audit &lt;url&gt;</code>
+      </article>
+      <article class="agent-card forge" data-delay="1">
+        <div class="agent-header">
+          <span class="agent-icon" aria-hidden="true">◈</span>
+          <span class="agent-name">Forge</span>
+          <span class="agent-tag forge">Code Generator</span>
+        </div>
+        <p class="agent-desc">Generiert semantisches HTML, CSS und JS aus Design-Tokens. BEM-klassifiziert, performant, produktionsreif.</p>
+        <code class="agent-cmd">$ webforge generate &lt;type&gt;</code>
+      </article>
+      <article class="agent-card lumen" data-delay="2">
+        <div class="agent-header">
+          <span class="agent-icon" aria-hidden="true">◎</span>
+          <span class="agent-name">Lumen</span>
+          <span class="agent-tag lumen">SEO & Meta Agent</span>
+        </div>
+        <p class="agent-desc">Erstellt Meta-Tags, Open Graph, JSON-LD, robots.txt, sitemap.xml und llms.txt für maximale Sichtbarkeit.</p>
+        <code class="agent-cmd">$ webforge meta &lt;url&gt;</code>
+      </article>
+      <article class="agent-card quill" data-delay="3">
+        <div class="agent-header">
+          <span class="agent-icon" aria-hidden="true">◇</span>
+          <span class="agent-name">Quill</span>
+          <span class="agent-tag quill">Copywriter</span>
+        </div>
+        <p class="agent-desc">Schreibt Headlines, CTAs, Alt-Texte und Meta-Descriptions im gewünschten Ton — SEO-optimiert und barrierefrei.</p>
+        <code class="agent-cmd">$ webforge copy &lt;type&gt;</code>
+      </article>
+    </div>
+  </section>
+
+  <section id="providers" aria-labelledby="providers-heading">
+    <h2 class="section-headline" id="providers-heading">Your AI. Your Rules.</h2>
+    <p class="section-sub">Jeder Agent kann einen anderen Provider nutzen. Lokal oder Cloud.</p>
+    <div class="providers-pills">
+      <span class="provider-pill" data-delay="0">Claude</span>
+      <span class="provider-pill" data-delay="1">OpenAI</span>
+      <span class="provider-pill" data-delay="2">Ollama</span>
+      <span class="provider-pill" data-delay="3">Gemini</span>
+    </div>
+    <div class="config-snippet">
+      <span class="punct">{</span><br>
+      &nbsp;&nbsp;<span class="key">"agents"</span><span class="punct">: {</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"scout"</span><span class="punct">: </span><span class="string">"ollama"</span><span class="punct">,</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"forge"</span><span class="punct">: </span><span class="string">"claude"</span><span class="punct">,</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"lumen"</span><span class="punct">: </span><span class="string">"claude"</span><span class="punct">,</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"quill"</span><span class="punct">: </span><span class="string">"gemini"</span><br>
+      &nbsp;&nbsp;<span class="punct">}</span><br>
+      <span class="punct">}</span>
+    </div>
+  </section>
+
+  <section id="install" aria-labelledby="install-heading">
+    <div class="install-inner">
+      <h2 class="section-headline" id="install-heading">Up and running in 30 seconds.</h2>
+      <p class="section-sub">Drei Schritte. Keine Konfiguration nötig.</p>
+      <div class="install-steps">
+        <div class="install-step" data-delay="0">
+          <span class="step-num">01</span>
+          <code class="step-code">npm install -g webforge</code>
+          <p class="step-desc">Installiere das CLI-Tool global über npm.</p>
+        </div>
+        <div class="install-step" data-delay="1">
+          <span class="step-num">02</span>
+          <code class="step-code">webforge config set provider claude</code>
+          <p class="step-desc">Wähle deinen bevorzugten AI-Provider.</p>
+        </div>
+        <div class="install-step" data-delay="2">
+          <span class="step-num">03</span>
+          <code class="step-code">webforge audit https://deine-site.de</code>
+          <p class="step-desc">Starte deinen ersten Audit direkt aus dem Terminal.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="open-source" aria-label="Open Source">
+    <p class="os-text">100% open source. MIT License. PRs welcome.</p>
+    <div class="os-badge">
+      <img src="https://img.shields.io/github/stars/dein-username/webforge?style=social&color=00FFB2&labelColor=111111" alt="GitHub Stars" loading="lazy">
+    </div>
+    <div>
+      <a href="https://github.com/dein-username/webforge" class="os-link" target="_blank" rel="noopener noreferrer">github.com/dein-username/webforge →</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-logo">⬡ webforge</div>
+    <div class="footer-links">
+      <a href="https://github.com/dein-username/webforge" class="footer-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.npmjs.com/package/webforge" class="footer-link" target="_blank" rel="noopener noreferrer">npm</a>
+      <a href="#" class="footer-link">Docs</a>
+      <a href="https://github.com/dein-username/webforge/issues" class="footer-link" target="_blank" rel="noopener noreferrer">Issues</a>
+    </div>
+    <p class="footer-copy">Built by dein Name · MIT License</p>
+  </footer>
+
+  <script>
+    // Copy to clipboard
+    function setupCopyButton(buttonId) {
+      const btn = document.getElementById(buttonId);
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText('npm install -g webforge');
+          btn.classList.add('copied');
+          setTimeout(() => btn.classList.remove('copied'), 2000);
+        } catch (err) {
+          // Fallback for older browsers
+          const textarea = document.createElement('textarea');
+          textarea.value = 'npm install -g webforge';
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          btn.classList.add('copied');
+          setTimeout(() => btn.classList.remove('copied'), 2000);
+        }
+      });
+    }
+
+    setupCopyButton('navNpmCopy');
+    setupCopyButton('heroNpmCopy');
+
+    // Nav scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 20) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // IntersectionObserver for scroll animations
+    const observerOptions = { threshold: 0.15, rootMargin: '0px 0px -40px 0px' };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const delay = entry.target.dataset.delay || 0;
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, delay * 100);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.agent-card, .provider-pill, .install-step').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Terminal Animation
+    const sequences = [
+      {
+        command: '$ webforge audit https://example.com',
+        lines: [
+          '',
+          '  ⬡ Scout  →  Starte Analyse...',
+          '  Fetching DOM & Assets',
+          '  ✓ Kontrast: 2 Verstöße (AA)          <span class="tag-warn">[warn]</span>',
+          '  ✓ Missing: og:image, schema:LocalBusiness  <span class="tag-error">[error]</span>',
+          '  ✓ Performance Score: 61 / 100         <span class="tag-warn">[warn]</span>',
+          '  → Report: ./output/audit-2026-05-17.md  <span class="tag-done">[done]</span>'
+        ]
+      },
+      {
+        command: '$ webforge meta https://example.com --lang de',
+        lines: [
+          '',
+          '  ◎ Lumen  →  Generiere Meta-Paket...',
+          '  ✓ <title> + <meta description>        <span class="tag-done">[done]</span>',
+          '  ✓ Open Graph + Twitter Cards          <span class="tag-done">[done]</span>',
+          '  ✓ JSON-LD: LocalBusiness              <span class="tag-done">[done]</span>',
+          '  ✓ robots.txt + sitemap.xml            <span class="tag-done">[done]</span>',
+          '  ✓ llms.txt (AI-Crawler Freigabe)      <span class="tag-done">[done]</span>',
+          '  → 6 Dateien → ./output/seo/           <span class="tag-done">[done]</span>'
+        ]
+      },
+      {
+        command: '$ webforge generate hero --tokens brand.json',
+        lines: [
+          '',
+          '  ◈ Forge  →  Lese Design Tokens...',
+          '  Provider: Ollama (llama3.2) — lokal ✓',
+          '  ✓ hero.html  (semantic, BEM)          <span class="tag-done">[done]</span>',
+          '  ✓ hero.css   (Tokens eingebettet)     <span class="tag-done">[done]</span>',
+          '  ✓ hero.js    (Intersection Observer)  <span class="tag-done">[done]</span>',
+          '  Preview: http://localhost:4321        <span class="tag-ready">[ready]</span>'
+        ]
+      }
+    ];
+
+    const terminalCommand = document.getElementById('terminalCommand');
+    const terminalOutput = document.getElementById('terminalOutput');
+    const terminalCursor = document.getElementById('terminalCursor');
+
+    let currentSequence = 0;
+    let isAnimating = false;
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function typeCommand(text) {
+      terminalCommand.textContent = '';
+      terminalCursor.classList.remove('hidden');
+      for (let i = 0; i < text.length; i++) {
+        terminalCommand.textContent += text[i];
+        await sleep(35 + Math.random() * 25);
+      }
+    }
+
+    async function showOutput(lines) {
+      terminalOutput.innerHTML = '';
+      for (const line of lines) {
+        const div = document.createElement('div');
+        div.className = 'terminal-output-line terminal-line';
+        div.innerHTML = line;
+        terminalOutput.appendChild(div);
+        await sleep(80);
+        div.classList.add('visible');
+      }
+    }
+
+    async function runTerminalAnimation() {
+      if (isAnimating) return;
+      isAnimating = true;
+
+      const seq = sequences[currentSequence];
+
+      await typeCommand(seq.command);
+      await sleep(400);
+      terminalCursor.classList.add('hidden');
+      await showOutput(seq.lines);
+
+      await sleep(2500);
+
+      // Fade out
+      terminalCommand.style.transition = 'opacity 0.4s ease';
+      terminalOutput.style.transition = 'opacity 0.4s ease';
+      terminalCommand.style.opacity = '0';
+      terminalOutput.style.opacity = '0';
+
+      await sleep(500);
+
+      terminalCommand.textContent = '';
+      terminalOutput.innerHTML = '';
+      terminalCommand.style.opacity = '1';
+      terminalOutput.style.opacity = '1';
+      terminalCommand.style.transition = '';
+      terminalOutput.style.transition = '';
+
+      currentSequence = (currentSequence + 1) % sequences.length;
+      isAnimating = false;
+
+      // Small pause before next sequence
+      await sleep(300);
+      runTerminalAnimation();
+    }
+
+    // Start terminal animation after a short delay
+    setTimeout(runTerminalAnimation, 1500);
+  </script>
+</body>
+</html>

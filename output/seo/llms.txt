@@ -1,0 +1,6 @@
+1,BeautySalon,Example Domain BeautySalon,,https://example.com/
+2,Salons und Friseure,Bestes Beauty Salon in Ort!,https://example.de/,12345,Staat,Ort,Telefonnummer 1
+3,Kontakt,Adresse: Straße 12, Ort; Telefonnummer: +1234567890;,https://example.de/kontakt/
+```
+
+Dieses Paket ist ein grundlegendes Beispiel und sollte basierend auf Ihren spezifischen Anforderungen angepasst werden. Bitte beachten Sie, dass die genauen Details für jedes Unternehmen individuell variieren können.

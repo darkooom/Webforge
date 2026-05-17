@@ -1,0 +1,14 @@
+{
+  "defaultProvider": "claude",
+  "defaultLang": "de",
+  "agents": {
+    "scout": "ollama",
+    "forge": "claude",
+    "lumen": "claude",
+    "quill": "gemini"
+  },
+  "ollama": {
+    "model": "llama3.1:latest",
+    "host": "http://localhost:11434"
+  }
+}
